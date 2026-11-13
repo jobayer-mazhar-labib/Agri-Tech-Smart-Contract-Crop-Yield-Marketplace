@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Brand greens: deep leaf for navigation and buttons, pale for surfaces. */
+  --color-leaf-50: #f1f8f2;
+  --color-leaf-100: #dcefdf;
+  --color-leaf-200: #b9dfc0;
+  --color-leaf-500: #2e8b47;
+  --color-leaf-600: #1f7438;
+  --color-leaf-700: #175c2d;
+  --color-leaf-800: #124823;
+  --color-leaf-900: #0c3319;
+}
+
+body {
+  background: #f7f8f5;
+  color: #1c2420;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-leaf-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

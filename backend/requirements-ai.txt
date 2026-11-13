@@ -1,0 +1,5 @@
+# Only needed on a server that runs the AI model (AI_GRADER_BACKEND=torch).
+# CPU-only wheels keep the image small:
+#   pip install -r requirements-ai.txt --index-url https://download.pytorch.org/whl/cpu
+torch>=2.6
+torchvision>=0.21

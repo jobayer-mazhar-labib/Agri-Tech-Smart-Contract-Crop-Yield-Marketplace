@@ -1,0 +1,35 @@
+# secrets and local config
+.env
+.env.local
+*.pem
+*.key
+*.jks
+key.properties
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/*
+!backend/staticfiles/.gitkeep
+
+# AI: datasets and weights are large; share them outside Git
+ai/data/
+ai/models/*.pt
+ai/reports/
+
+# Node
+node_modules/
+web/.next/
+web/out/
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/android/local.properties
+.idea/
+.vscode/
