@@ -1,0 +1,2416 @@
+openapi: 3.0.3
+info:
+  title: 'Agri-Tech: Smart Contract & Crop Yield Marketplace API'
+  version: 1.0.0
+  description: 'Shared REST API for the Flutter field-agent app, the Next.js buyer/admin
+    portal and the AI grading module. The escrow ledger is a SIMULATION: no real money
+    is held or moved, and the hash-chained audit trail is not a blockchain.'
+paths:
+  /api/v1/agents/:
+    get:
+      operationId: agents_list
+      description: Administrator view of field agents and the approval workflow.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - agents
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAgentList'
+          description: ''
+  /api/v1/agents/{id}/:
+    get:
+      operationId: agents_retrieve
+      description: Administrator view of field agents and the approval workflow.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - agents
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+          description: ''
+  /api/v1/agents/{id}/approve/:
+    post:
+      operationId: agents_approve_create
+      description: Administrator view of field agents and the approval workflow.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - agents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+          description: ''
+  /api/v1/agents/{id}/reject/:
+    post:
+      operationId: agents_reject_create
+      description: Administrator view of field agents and the approval workflow.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - agents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+          description: ''
+  /api/v1/agents/{id}/suspend/:
+    post:
+      operationId: agents_suspend_create
+      description: Administrator view of field agents and the approval workflow.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - agents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AgentReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+          description: ''
+  /api/v1/analytics/summary/:
+    get:
+      operationId: analytics_summary_retrieve
+      description: All numbers for the administrator dashboard, computed live from
+        the database.
+      tags:
+      - analytics
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: See docs/API_CONTRACT.md for the exact shape.
+  /api/v1/audit/logs/:
+    get:
+      operationId: audit_logs_list
+      description: Read-only access to the hash-chained audit trail (administrators).
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: actor_id
+        schema:
+          type: integer
+      - in: query
+        name: entity_id
+        schema:
+          type: string
+      - in: query
+        name: entity_type
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - audit
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/audit/logs/verify/:
+    get:
+      operationId: audit_logs_verify_retrieve
+      description: Recompute the whole chain and report whether it is intact.
+      tags:
+      - audit
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditVerify'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: Exchange username + password for a JWT access/refresh pair.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      description: The logged-in user's own profile.
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: auth_me_partial_update
+      description: The logged-in user's own profile.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: Exchange a refresh token for a new access token.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register_create
+      description: Create a buyer or field-agent account.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/batches/:
+    get:
+      operationId: batches_list
+      description: Crop batches. Agents see and manage their own; administrators see
+        all.
+      parameters:
+      - in: query
+        name: agent
+        schema:
+          type: integer
+      - in: query
+        name: crop_name
+        schema:
+          type: string
+      - in: query
+        name: grade
+        schema:
+          type: string
+          nullable: true
+          enum:
+          - A
+          - B
+          - DISCARD
+        description: |-
+          * `A` - Grade A
+          * `B` - Grade B
+          * `DISCARD` - Discard
+      - in: query
+        name: grading_status
+        schema:
+          type: string
+          enum:
+          - failed
+          - graded
+          - pending
+        description: |-
+          * `pending` - Not graded yet
+          * `graded` - Graded
+          * `failed` - Grading failed
+      - in: query
+        name: is_listed
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: region
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: updated_since
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - batches
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCropBatchList'
+          description: ''
+    post:
+      operationId: batches_create
+      description: Crop batches. Agents see and manage their own; administrators see
+        all.
+      tags:
+      - batches
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CropBatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CropBatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CropBatchRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropBatch'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropBatch'
+          description: Same client_uuid was already synced; existing batch returned.
+  /api/v1/batches/{id}/:
+    get:
+      operationId: batches_retrieve
+      description: Crop batches. Agents see and manage their own; administrators see
+        all.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crop batch.
+        required: true
+      tags:
+      - batches
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropBatch'
+          description: ''
+    patch:
+      operationId: batches_partial_update
+      description: Crop batches. Agents see and manage their own; administrators see
+        all.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crop batch.
+        required: true
+      tags:
+      - batches
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCropBatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCropBatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCropBatchRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropBatch'
+          description: ''
+    delete:
+      operationId: batches_destroy
+      description: Crop batches. Agents see and manage their own; administrators see
+        all.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crop batch.
+        required: true
+      tags:
+      - batches
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/batches/{id}/grade/:
+    post:
+      operationId: batches_grade_create
+      description: Retry AI grading for photos that have no successful result yet.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crop batch.
+        required: true
+      tags:
+      - batches
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropBatch'
+          description: ''
+  /api/v1/batches/{id}/manual-grade/:
+    post:
+      operationId: batches_manual_grade_create
+      description: |-
+        Administrator override, stored with source="manual" so it can never
+        be mistaken for a model prediction.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crop batch.
+        required: true
+      tags:
+      - batches
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualGradeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropBatch'
+          description: ''
+  /api/v1/batches/{id}/photos/:
+    post:
+      operationId: batches_photos_create
+      description: |-
+        Upload one photo (repeat for more). The whole updated batch is
+        returned, including the AI grade when grading succeeded.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crop batch.
+        required: true
+      tags:
+      - batches
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CropPhotoUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropBatch'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropBatch'
+          description: ''
+  /api/v1/batches/{id}/photos/{photo_id}/:
+    delete:
+      operationId: batches_photos_destroy
+      description: Crop batches. Agents see and manage their own; administrators see
+        all.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crop batch.
+        required: true
+      - in: path
+        name: photo_id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - batches
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/batches/{id}/publish/:
+    post:
+      operationId: batches_publish_create
+      description: Put an eligible batch on the marketplace.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crop batch.
+        required: true
+      tags:
+      - batches
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          description: The new listing (same shape as GET /marketplace/listings/{id}/).
+  /api/v1/escrow/accounts/:
+    get:
+      operationId: escrow_accounts_list
+      description: |-
+        Read-only simulated escrow ledger. Buyers see their own; administrators
+        see all. States only change through the order endpoints.
+      parameters:
+      - in: query
+        name: order
+        schema:
+          type: string
+          format: uuid
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: state
+        schema:
+          type: string
+          enum:
+          - awaiting_delivery
+          - buyer_confirmed
+          - cancelled
+          - created
+          - delivered
+          - released
+        description: |-
+          * `created` - Created
+          * `awaiting_delivery` - Funds held - awaiting delivery
+          * `delivered` - Delivered - awaiting buyer confirmation
+          * `buyer_confirmed` - Buyer confirmed
+          * `released` - Funds released to seller
+          * `cancelled` - Cancelled - funds returned to buyer
+      tags:
+      - escrow
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEscrowAccountList'
+          description: ''
+  /api/v1/escrow/accounts/{id}/:
+    get:
+      operationId: escrow_accounts_retrieve
+      description: |-
+        Read-only simulated escrow ledger. Buyers see their own; administrators
+        see all. States only change through the order endpoints.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this escrow account.
+        required: true
+      tags:
+      - escrow
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EscrowAccount'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      description: Used by Docker / Render to check that the API and database are
+        alive.
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/v1/marketplace/listings/:
+    get:
+      operationId: marketplace_listings_list
+      description: |-
+        Marketplace listings.
+
+        Buyers and agents only ever see ACTIVE listings. Administrators can add
+        `?status=all` (or sold_out / withdrawn) to see the rest.
+      parameters:
+      - in: query
+        name: crop_name
+        schema:
+          type: string
+      - in: query
+        name: grade
+        schema:
+          type: string
+      - in: query
+        name: max_price
+        schema:
+          type: number
+      - in: query
+        name: min_price
+        schema:
+          type: number
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: region
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - marketplace
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedListingList'
+          description: ''
+  /api/v1/marketplace/listings/{id}/:
+    get:
+      operationId: marketplace_listings_retrieve
+      description: |-
+        Marketplace listings.
+
+        Buyers and agents only ever see ACTIVE listings. Administrators can add
+        `?status=all` (or sold_out / withdrawn) to see the rest.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this listing.
+        required: true
+      tags:
+      - marketplace
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Listing'
+          description: ''
+  /api/v1/marketplace/listings/{id}/withdraw/:
+    post:
+      operationId: marketplace_listings_withdraw_create
+      description: |-
+        Marketplace listings.
+
+        Buyers and agents only ever see ACTIVE listings. Administrators can add
+        `?status=all` (or sold_out / withdrawn) to see the rest.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this listing.
+        required: true
+      tags:
+      - marketplace
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Listing'
+          description: ''
+  /api/v1/marketplace/listings/facets/:
+    get:
+      operationId: marketplace_listings_facets_retrieve
+      description: Values for the filter drop-downs, taken from the active listings.
+      tags:
+      - marketplace
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketplaceFacets'
+          description: ''
+  /api/v1/orders/:
+    get:
+      operationId: orders_list
+      description: Bulk orders. Buyers see their own; administrators see all.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - completed
+          - delivered
+          - placed
+        description: |-
+          * `placed` - Placed - awaiting delivery
+          * `delivered` - Delivered - awaiting buyer confirmation
+          * `completed` - Completed
+          * `cancelled` - Cancelled
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+    post:
+      operationId: orders_create
+      description: Bulk orders. Buyers see their own; administrators see all.
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: Same idempotency_key was already used; existing order returned.
+  /api/v1/orders/{id}/:
+    get:
+      operationId: orders_retrieve
+      description: Bulk orders. Buyers see their own; administrators see all.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this order.
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/orders/{id}/cancel/:
+    post:
+      operationId: orders_cancel_create
+      description: Allowed only while the order is still `placed` (not yet delivered).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this order.
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/orders/{id}/confirm-delivery/:
+    post:
+      operationId: orders_confirm_delivery_create
+      description: Buyer confirms receipt; the simulated escrow is released.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this order.
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/orders/{id}/mark-delivered/:
+    post:
+      operationId: orders_mark_delivered_create
+      description: Administrator records that the goods were delivered.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this order.
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+components:
+  schemas:
+    Agent:
+      type: object
+      description: An agent as seen by administrators. `id` is the user ID.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        full_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        region:
+          type: string
+        approval_status:
+          type: string
+        review_note:
+          type: string
+        reviewed_at:
+          type: string
+          format: date-time
+        batch_count:
+          type: integer
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - approval_status
+      - batch_count
+      - date_joined
+      - email
+      - full_name
+      - id
+      - phone
+      - region
+      - review_note
+      - reviewed_at
+      - username
+    AgentProfile:
+      type: object
+      properties:
+        region:
+          type: string
+          readOnly: true
+        approval_status:
+          allOf:
+          - $ref: '#/components/schemas/ApprovalStatusEnum'
+          readOnly: true
+        review_note:
+          type: string
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - approval_status
+      - region
+      - review_note
+      - reviewed_at
+    AgentReviewRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          maxLength: 255
+    ApprovalStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - suspended
+      type: string
+      description: |-
+        * `pending` - Pending approval
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `suspended` - Suspended
+    AuditLog:
+      type: object
+      properties:
+        sequence:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        timestamp:
+          type: string
+          format: date-time
+        actor_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+        actor_username:
+          type: string
+          maxLength: 150
+        action:
+          type: string
+          maxLength: 64
+        entity_type:
+          type: string
+          maxLength: 32
+        entity_id:
+          type: string
+          maxLength: 64
+        payload: {}
+        prev_hash:
+          type: string
+          maxLength: 64
+        hash:
+          type: string
+          maxLength: 64
+      required:
+      - action
+      - entity_id
+      - entity_type
+      - hash
+      - prev_hash
+      - sequence
+      - timestamp
+    AuditVerify:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        checked:
+          type: integer
+        first_invalid_sequence:
+          type: integer
+          nullable: true
+        problem:
+          type: string
+          nullable: true
+      required:
+      - checked
+      - first_invalid_sequence
+      - problem
+      - valid
+    BlankEnum:
+      enum:
+      - ''
+    CropBatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        client_uuid:
+          type: string
+          format: uuid
+        batch_code:
+          type: string
+          readOnly: true
+        agent_id:
+          type: integer
+          readOnly: true
+        agent_name:
+          type: string
+          readOnly: true
+        crop_name:
+          type: string
+          maxLength: 80
+        quantity_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        price_per_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        harvest_date:
+          type: string
+          format: date
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        region:
+          type: string
+          maxLength: 100
+        notes:
+          type: string
+          maxLength: 500
+        grade:
+          readOnly: true
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        grade_confidence:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        grading_status:
+          allOf:
+          - $ref: '#/components/schemas/GradingStatusEnum'
+          readOnly: true
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CropPhoto'
+          readOnly: true
+        gradings:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradingResult'
+          readOnly: true
+        listing_id:
+          type: string
+          nullable: true
+          readOnly: true
+        listing_status:
+          type: string
+          nullable: true
+          readOnly: true
+        recorded_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the agent saved it on the phone.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the server first received it.
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - agent_id
+      - agent_name
+      - batch_code
+      - client_uuid
+      - created_at
+      - crop_name
+      - grade
+      - grade_confidence
+      - grading_status
+      - gradings
+      - harvest_date
+      - id
+      - listing_id
+      - listing_status
+      - photos
+      - price_per_kg
+      - quantity_kg
+      - updated_at
+    CropBatchRequest:
+      type: object
+      properties:
+        client_uuid:
+          type: string
+          format: uuid
+        crop_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        quantity_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        price_per_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        harvest_date:
+          type: string
+          format: date
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        region:
+          type: string
+          maxLength: 100
+        notes:
+          type: string
+          maxLength: 500
+        recorded_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the agent saved it on the phone.
+      required:
+      - client_uuid
+      - crop_name
+      - harvest_date
+      - price_per_kg
+      - quantity_kg
+    CropPhoto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        client_uuid:
+          type: string
+          format: uuid
+        image_url:
+          type: string
+          readOnly: true
+        captured_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - client_uuid
+      - created_at
+      - id
+      - image_url
+    CropPhotoRequest:
+      type: object
+      properties:
+        client_uuid:
+          type: string
+          format: uuid
+        captured_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - client_uuid
+    CropPhotoUploadRequest:
+      type: object
+      description: multipart/form-data body of POST /batches/{id}/photos/
+      properties:
+        image:
+          type: string
+          format: binary
+        client_uuid:
+          type: string
+          format: uuid
+        captured_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - client_uuid
+      - image
+    EntryTypeEnum:
+      enum:
+      - open
+      - hold
+      - delivery
+      - confirmation
+      - release
+      - refund
+      type: string
+      description: |-
+        * `open` - Escrow opened
+        * `hold` - Simulated payment placed in escrow
+        * `delivery` - Delivery recorded
+        * `confirmation` - Buyer confirmed delivery
+        * `release` - Simulated funds released to seller
+        * `refund` - Simulated funds returned to buyer
+    EscrowAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_code:
+          type: string
+        order_status:
+          type: string
+        buyer_name:
+          type: string
+        crop_name:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        held_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        is_simulated:
+          type: boolean
+          readOnly: true
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/EscrowEntry'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - buyer_name
+      - created_at
+      - crop_name
+      - entries
+      - held_amount
+      - id
+      - is_simulated
+      - order_code
+      - order_id
+      - order_status
+      - updated_at
+    EscrowEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        entry_type:
+          $ref: '#/components/schemas/EntryTypeEnum'
+        from_state:
+          type: string
+          maxLength: 17
+        to_state:
+          type: string
+          maxLength: 17
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Simulated amount moved by this entry.
+        actor_name:
+          type: string
+          readOnly: true
+          default: ''
+        note:
+          type: string
+          maxLength: 255
+        audit_sequence:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Matching record in the hash-chained audit trail.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actor_name
+      - audit_sequence
+      - created_at
+      - entry_type
+      - id
+      - to_state
+    GradeEnum:
+      enum:
+      - A
+      - B
+      - DISCARD
+      type: string
+      description: |-
+        * `A` - Grade A
+        * `B` - Grade B
+        * `DISCARD` - Discard
+    GradingResult:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        photo_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        status:
+          $ref: '#/components/schemas/GradingResultStatusEnum'
+        predicted_class:
+          type: string
+          maxLength: 100
+        grade:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        confidence:
+          type: number
+          format: double
+          nullable: true
+        model_version:
+          type: string
+          maxLength: 64
+        error_message:
+          type: string
+          maxLength: 255
+        note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - note
+      - photo_id
+      - source
+      - status
+    GradingResultRequest:
+      type: object
+      properties:
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        status:
+          $ref: '#/components/schemas/GradingResultStatusEnum'
+        predicted_class:
+          type: string
+          maxLength: 100
+        grade:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        confidence:
+          type: number
+          format: double
+          nullable: true
+        model_version:
+          type: string
+          maxLength: 64
+        error_message:
+          type: string
+          maxLength: 255
+      required:
+      - source
+      - status
+    GradingResultStatusEnum:
+      enum:
+      - success
+      - failed
+      type: string
+      description: |-
+        * `success` - Success
+        * `failed` - Failed
+    GradingStatusEnum:
+      enum:
+      - pending
+      - graded
+      - failed
+      type: string
+      description: |-
+        * `pending` - Not graded yet
+        * `graded` - Graded
+        * `failed` - Grading failed
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+        database:
+          type: string
+      required:
+      - database
+      - status
+    Listing:
+      type: object
+      description: |-
+        A flat view of listing + batch, so clients do not have to dig through
+        nested objects to show a marketplace card.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ListingStatusEnum'
+          readOnly: true
+        batch_id:
+          type: string
+          format: uuid
+          readOnly: true
+        batch_code:
+          type: string
+        crop_name:
+          type: string
+        region:
+          type: string
+        harvest_date:
+          type: string
+          format: date
+        grade:
+          type: string
+        grade_confidence:
+          type: number
+          format: double
+          nullable: true
+        grade_source:
+          type: string
+          description: '"manual" when an administrator set the grade, otherwise "model".'
+          readOnly: true
+        price_per_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        available_quantity_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        total_quantity_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        agent_name:
+          type: string
+        notes:
+          type: string
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CropPhoto'
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - agent_name
+      - available_quantity_kg
+      - batch_code
+      - batch_id
+      - crop_name
+      - grade
+      - grade_confidence
+      - grade_source
+      - harvest_date
+      - id
+      - latitude
+      - longitude
+      - notes
+      - photos
+      - price_per_kg
+      - published_at
+      - region
+      - status
+      - total_quantity_kg
+    ListingStatusEnum:
+      enum:
+      - active
+      - sold_out
+      - withdrawn
+      type: string
+      description: |-
+        * `active` - Active
+        * `sold_out` - Sold out
+        * `withdrawn` - Withdrawn
+    LoginRequest:
+      type: object
+      description: |-
+        Standard JWT login that also returns the user, so clients do not need
+        a second request to learn the role.
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    LoginResponse:
+      type: object
+      description: Only for the generated API documentation.
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access
+      - refresh
+      - user
+    ManualGradeRequest:
+      type: object
+      properties:
+        grade:
+          $ref: '#/components/schemas/GradeEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - grade
+    MarketplaceFacets:
+      type: object
+      properties:
+        crops:
+          type: array
+          items:
+            type: string
+        regions:
+          type: array
+          items:
+            type: string
+        grades:
+          type: array
+          items:
+            type: string
+        min_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        max_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - crops
+      - grades
+      - max_price
+      - min_price
+      - regions
+    NullEnum:
+      enum:
+      - null
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_code:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+        listing_id:
+          type: string
+          format: uuid
+          readOnly: true
+        batch_id:
+          type: string
+          format: uuid
+          readOnly: true
+        batch_code:
+          type: string
+          readOnly: true
+        crop_name:
+          type: string
+          readOnly: true
+        region:
+          type: string
+          readOnly: true
+        grade:
+          type: string
+          readOnly: true
+        buyer_id:
+          type: integer
+          readOnly: true
+        buyer_name:
+          type: string
+          readOnly: true
+        quantity_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        delivery_address:
+          type: string
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        escrow_id:
+          type: string
+          format: uuid
+          readOnly: true
+        escrow_state:
+          type: string
+          readOnly: true
+        placed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        delivered_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - batch_code
+      - batch_id
+      - buyer_id
+      - buyer_name
+      - cancelled_at
+      - completed_at
+      - crop_name
+      - delivered_at
+      - delivery_address
+      - escrow_id
+      - escrow_state
+      - grade
+      - id
+      - listing_id
+      - note
+      - order_code
+      - placed_at
+      - quantity_kg
+      - region
+      - status
+      - total_amount
+      - unit_price
+      - updated_at
+    OrderCreateRequest:
+      type: object
+      properties:
+        listing_id:
+          type: string
+          format: uuid
+        quantity_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivery_address:
+          type: string
+          minLength: 1
+          maxLength: 255
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+        idempotency_key:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - delivery_address
+      - listing_id
+      - quantity_kg
+    OrderStatusEnum:
+      enum:
+      - placed
+      - delivered
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `placed` - Placed - awaiting delivery
+        * `delivered` - Delivered - awaiting buyer confirmation
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+    PaginatedAgentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Agent'
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedCropBatchList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CropBatch'
+    PaginatedEscrowAccountList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EscrowAccount'
+    PaginatedListingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Listing'
+    PaginatedOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+    PatchedCropBatchRequest:
+      type: object
+      properties:
+        client_uuid:
+          type: string
+          format: uuid
+        crop_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        quantity_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        price_per_kg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        harvest_date:
+          type: string
+          format: date
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        region:
+          type: string
+          maxLength: 100
+        notes:
+          type: string
+          maxLength: 500
+        recorded_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the agent saved it on the phone.
+    PatchedUserRequest:
+      type: object
+      properties:
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 20
+        organization:
+          type: string
+          maxLength: 150
+    RegisterRequest:
+      type: object
+      description: |-
+        Self-registration. Buyers can use the system at once; agents start as
+        `pending` and cannot register batches until an administrator approves them.
+        Administrators are never created through the API.
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 20
+        organization:
+          type: string
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/RegisterRoleEnum'
+        region:
+          type: string
+          writeOnly: true
+          maxLength: 100
+      required:
+      - password
+      - role
+      - username
+    RegisterRoleEnum:
+      enum:
+      - buyer
+      - agent
+      type: string
+      description: |-
+        * `buyer` - buyer
+        * `agent` - agent
+    SourceEnum:
+      enum:
+      - model
+      - manual
+      type: string
+      description: |-
+        * `model` - AI model
+        * `manual` - Manual (administrator)
+    StateEnum:
+      enum:
+      - created
+      - awaiting_delivery
+      - delivered
+      - buyer_confirmed
+      - released
+      - cancelled
+      type: string
+      description: |-
+        * `created` - Created
+        * `awaiting_delivery` - Funds held - awaiting delivery
+        * `delivered` - Delivered - awaiting buyer confirmation
+        * `buyer_confirmed` - Buyer confirmed
+        * `released` - Funds released to seller
+        * `cancelled` - Cancelled - funds returned to buyer
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 20
+        organization:
+          type: string
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/UserRoleEnum'
+          readOnly: true
+        agent_profile:
+          allOf:
+          - $ref: '#/components/schemas/AgentProfile'
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - agent_profile
+      - date_joined
+      - id
+      - role
+      - username
+    UserRoleEnum:
+      enum:
+      - admin
+      - buyer
+      - agent
+      type: string
+      description: |-
+        * `admin` - Administrator
+        * `buyer` - Buyer
+        * `agent` - Field agent
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
