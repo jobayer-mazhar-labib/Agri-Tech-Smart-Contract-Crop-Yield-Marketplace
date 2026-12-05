@@ -1,0 +1,31 @@
+name: agritech_mobile
+description: "Agri-Tech field agent app: offline-first crop batch registration."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"   # Flutter 3.27 or newer
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.2               # state management
+  sqflite: ^2.3.3                # SQLite (offline storage)
+  path: ^1.9.0
+  path_provider: ^2.1.4          # where to keep photos on the phone
+  http: ^1.2.2                   # REST calls
+  http_parser: ^4.0.2            # content type for photo uploads
+  flutter_secure_storage: ^9.2.2 # JWT tokens, encrypted by Android Keystore
+  connectivity_plus: ^6.0.5      # notices when the network comes back
+  geolocator: ^13.0.1            # GPS
+  camera: ^0.11.0+2              # in-app camera
+  flutter_image_compress: ^2.3.0 # shrink photos before upload
+  uuid: ^4.5.1                   # client_uuid for batches and photos
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
