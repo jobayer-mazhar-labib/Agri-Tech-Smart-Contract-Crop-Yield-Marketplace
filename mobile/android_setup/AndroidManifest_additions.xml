@@ -1,0 +1,23 @@
+<!--
+  Add these lines to  mobile/android/app/src/main/AndroidManifest.xml
+  (the file is created by "flutter create", see mobile/README.md).
+
+  1) Put the <uses-permission> / <uses-feature> lines directly inside <manifest>,
+     above the <application> tag.
+-->
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-feature android:name="android.hardware.camera" android:required="false" />
+
+<!--
+  2) Development only: the Django dev server speaks plain http://, which Android
+     blocks by default. Add this attribute to the existing <application ...> tag:
+
+         android:usesCleartextTraffic="true"
+
+     Remove it again when the API is served over https:// (Render does that).
+     Also change android:label on the same tag to "Agri-Tech".
+-->
