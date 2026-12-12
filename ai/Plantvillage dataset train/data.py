@@ -1,14 +1,4 @@
-"""
-Dataset tools: scan and verify the downloaded images, remove exact duplicates,
-and make a stratified train / validation / test split saved to a JSON file.
 
-Expected folder layout (this is how PlantVillage is distributed):
-
-    data/plantvillage/
-        Apple___Apple_scab/   image1.jpg ...
-        Apple___healthy/      ...
-        ...                   (one folder per class)
-"""
 import hashlib
 import json
 import random

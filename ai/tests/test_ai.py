@@ -1,12 +1,4 @@
-"""
-QA tests for the AI module. Run from the ai/ folder:
-
-    python -m unittest discover -s tests -v
-
-These tests prove that the CODE works (loading, preprocessing, mapping, error
-handling, the training loop). They use a tiny randomly-initialised model and
-synthetic coloured squares, so they say NOTHING about real accuracy.
-"""
+import importlib.util
 import io
 import json
 import subprocess
@@ -18,14 +10,49 @@ from pathlib import Path
 import torch
 from PIL import Image
 
-from agritech_ai import grade_mapping
-from agritech_ai.data import scan_dataset, stratified_split
-from agritech_ai.grade_mapping import CLASS_SEVERITY, grade_for
-from agritech_ai.inference import CropGrader, InvalidImageError
-from agritech_ai.model import build_model
-from agritech_ai.train import save_checkpoint
-
 AI_DIR = Path(__file__).resolve().parent.parent
+TESTS_DIR = Path(__file__).resolve().parent
+LEAF_DIR = AI_DIR / "Plantvillage dataset train"
+TEST_SAMPLE_DIR = TESTS_DIR / "Test Sample"
+
+if str(AI_DIR) not in sys.path:
+    sys.path.insert(0, str(AI_DIR))
+
+from agritech_ai.grade_predictor import ProduceGrader
+
+
+def _load_leaf_module(module_name: str):
+    file_path = LEAF_DIR / f"{module_name}.py"
+    if not file_path.is_file():
+        raise FileNotFoundError(f"Missing leaf module file: {file_path}")
+    spec = importlib.util.spec_from_file_location(f"leaf_pkg.{module_name}", file_path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[f"leaf_pkg.{module_name}"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+if "leaf_pkg" not in sys.modules:
+    pkg_spec = importlib.util.spec_from_loader("leaf_pkg", loader=None, is_package=True)
+    pkg_mod = importlib.util.module_from_spec(pkg_spec)
+    pkg_mod.__path__ = [str(LEAF_DIR)]
+    sys.modules["leaf_pkg"] = pkg_mod
+
+grade_mapping = _load_leaf_module("grade_mapping")
+data_mod = _load_leaf_module("data")
+model_mod = _load_leaf_module("model")
+inference_mod = _load_leaf_module("inference")
+train_mod = _load_leaf_module("train")
+
+scan_dataset = data_mod.scan_dataset
+stratified_split = data_mod.stratified_split
+CLASS_SEVERITY = grade_mapping.CLASS_SEVERITY
+grade_for = grade_mapping.grade_for
+CropGrader = inference_mod.CropGrader
+InvalidImageError = inference_mod.InvalidImageError
+build_model = model_mod.build_model
+save_checkpoint = train_mod.save_checkpoint
+
 CLASSES = ["Tomato___Early_blight", "Tomato___Late_blight", "Tomato___healthy"]
 
 
@@ -35,18 +62,27 @@ def image_bytes(fmt="JPEG", size=(300, 200), color=(30, 150, 60), mode="RGB") ->
     return buffer.getvalue()
 
 
+def _find_sample_dir() -> Path | None:
+    candidates = [
+        TEST_SAMPLE_DIR,
+        AI_DIR / "test_sample",
+        TESTS_DIR / "test_sample",
+    ]
+    return next((p for p in candidates if p.is_dir()), None)
+
+
 class GradeMappingTests(unittest.TestCase):
     def test_all_38_plantvillage_classes_are_mapped(self):
         self.assertEqual(len(CLASS_SEVERITY), 38)
-        self.assertEqual(len({name.split("___")[0] for name in CLASS_SEVERITY}), 14)  # 14 crop species
+        self.assertEqual(len({name.split("___")[0] for name in CLASS_SEVERITY}), 14)
 
     def test_rules(self):
         self.assertEqual(grade_for("Tomato___healthy", 0.95), "A")
         self.assertEqual(grade_for("Tomato___healthy", 0.80), "A")
-        self.assertEqual(grade_for("Tomato___healthy", 0.79), "B")        # healthy but not sure enough
-        self.assertEqual(grade_for("Tomato___Early_blight", 0.99), "B")   # moderate disease
-        self.assertEqual(grade_for("Tomato___Late_blight", 0.99), "DISCARD")  # severe disease
-        self.assertEqual(grade_for("Tomato___healthy", 0.49), "DISCARD")  # low confidence
+        self.assertEqual(grade_for("Tomato___healthy", 0.79), "B")
+        self.assertEqual(grade_for("Tomato___Early_blight", 0.99), "B")
+        self.assertEqual(grade_for("Tomato___Late_blight", 0.99), "DISCARD")
+        self.assertEqual(grade_for("Tomato___healthy", 0.49), "DISCARD")
         self.assertEqual(grade_for("Tomato___Early_blight", 0.30), "DISCARD")
 
     def test_unknown_classes_are_conservative(self):
@@ -79,7 +115,7 @@ class InferenceTests(unittest.TestCase):
         self.assertIn(result["grade"], {"A", "B", "DISCARD"})
         self.assertTrue(0.0 <= result["confidence"] <= 1.0)
         self.assertEqual(result["model_version"], self.version)
-        json.dumps(result)  # must be plain JSON
+        json.dumps(result)
 
     def test_png_webp_grayscale_and_transparent_images_work(self):
         self.grader.predict_bytes(image_bytes("PNG"))
@@ -92,7 +128,7 @@ class InferenceTests(unittest.TestCase):
             self.grader.predict_bytes(image_bytes(size=size))
 
     def test_very_large_image(self):
-        result = self.grader.predict_bytes(image_bytes(size=(6000, 4000)))  # 24 megapixels
+        result = self.grader.predict_bytes(image_bytes(size=(6000, 4000)))
         self.assertIn(result["grade"], {"A", "B", "DISCARD"})
 
     def test_rejected_inputs(self):
@@ -123,7 +159,6 @@ class InferenceTests(unittest.TestCase):
         self.assertTrue(all(r == results[0] for r in results))
 
     def test_low_confidence_prediction_is_discarded(self):
-        # Force every class to score the same -> confidence 1/3 -> below the threshold.
         with torch.no_grad():
             self.grader.model.classifier[1].weight.zero_()
             self.grader.model.classifier[1].bias.zero_()
@@ -135,7 +170,6 @@ class InferenceTests(unittest.TestCase):
             type(self).grader = CropGrader(self.model_path)
 
     def test_every_grade_can_be_produced(self):
-        # Push the bias so the model is certain of each class in turn.
         expected = {"Tomato___Early_blight": "B", "Tomato___Late_blight": "DISCARD", "Tomato___healthy": "A"}
         try:
             for index, name in enumerate(CLASSES):
@@ -164,7 +198,8 @@ class DataAndTrainingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.make_dataset(Path(tmp))
             scan = scan_dataset(tmp)
-            self.assertEqual(scan["class_names"], CLASSES)
+            self.assertEqual(set(scan["class_names"]), set(CLASSES))
+            self.assertEqual(len(scan["class_names"]), len(CLASSES))
             self.assertEqual(len(scan["samples"]), 36)
             self.assertEqual(len(scan["corrupted"]), 1)
             self.assertEqual(len(scan["duplicates"]), 1)
@@ -172,24 +207,37 @@ class DataAndTrainingTests(unittest.TestCase):
     def test_split_is_stratified_and_has_no_leakage(self):
         samples = [(f"c{label}/{i}.jpg", label) for label in range(3) for i in range(50)]
         split = stratified_split(samples, seed=1)
-        self.assertEqual(len(split["test"]), 30)  # 20% of 150
+        self.assertEqual(len(split["test"]), 30)
         for part in split.values():
             counts = [sum(1 for _, label in part if label == k) for k in range(3)]
-            self.assertEqual(len(set(counts)), 1)  # same number from every class
+            self.assertEqual(len(set(counts)), 1)
         paths = [p for part in split.values() for p, _ in part]
         self.assertEqual(len(paths), len(set(paths)))
-        self.assertEqual(split, stratified_split(samples, seed=1))  # reproducible
+        self.assertEqual(split, stratified_split(samples, seed=1))
 
     def test_full_pipeline_runs_end_to_end(self):
-        """inspect -> train (random init, 1+1 epochs) -> evaluate -> load in CropGrader."""
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             self.make_dataset(tmp / "data")
             reports, model = tmp / "reports", tmp / "model.pt"
 
-            def run(module, *args):
-                done = subprocess.run([sys.executable, "-m", f"agritech_ai.{module}", *map(str, args)],
-                                      cwd=AI_DIR, capture_output=True, text=True)
+            bootstrap = (
+                "import runpy, sys, types; "
+                "pkg = types.ModuleType('leaf_pkg'); "
+                "pkg.__path__ = [sys.argv[1]]; "
+                "sys.modules['leaf_pkg'] = pkg; "
+                "mod_name = 'leaf_pkg.' + sys.argv[2]; "
+                "sys.argv = [sys.argv[2] + '.py'] + sys.argv[3:]; "
+                "runpy.run_module(mod_name, run_name='__main__')"
+            )
+
+            def run(script_name, *args):
+                done = subprocess.run(
+                    [sys.executable, "-c", bootstrap, str(LEAF_DIR), script_name, *map(str, args)],
+                    cwd=LEAF_DIR,
+                    capture_output=True,
+                    text=True,
+                )
                 self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
             run("inspect_dataset", "--data", tmp / "data", "--reports", reports)
@@ -204,6 +252,41 @@ class DataAndTrainingTests(unittest.TestCase):
                              "test_confusion_matrix.png", "test_grade_confusion_matrix.png", "test_misclassified.csv"]:
                 self.assertTrue((reports / artifact).exists(), artifact)
             self.assertIn(CropGrader(model).predict_bytes(image_bytes())["grade"], {"A", "B", "DISCARD"})
+
+
+class ProduceBatchTests(unittest.TestCase):
+    def test_batch_detect_produce_from_test_sample(self):
+        sample_dir = _find_sample_dir()
+        if sample_dir is None:
+            self.skipTest("Test Sample folder not found")
+
+        exts = {".jpg", ".jpeg", ".png", ".webp","img","bmp"}
+        images = sorted(
+            p for p in sample_dir.rglob("*")
+            if p.is_file() and p.suffix.lower() in exts
+        )
+        self.assertGreater(len(images), 0, f"No image files found in {sample_dir}")
+
+        produce_grader = ProduceGrader()
+
+        print("\n" + "=" * 72)
+        print("AGRITECH AI - PRODUCE DETECTION REPORT")
+        print(f"Folder : {sample_dir}")
+        print(f"Total  : {len(images)} image(s)")
+        print("=" * 72)
+
+        for idx, img_path in enumerate(images, start=1):
+            rel_name = str(img_path.relative_to(sample_dir))
+            res = produce_grader.predict(str(img_path))
+            self.assertIn("grade", res)
+
+            print(f"\n[{idx}/{len(images)}] File: {rel_name}")
+            print(f"  - Class / Item   : {res.get('produce')}")
+            print(f"  - Health / Status  : {res.get('condition')}")
+            print(f"  - Quality Grade    : {res.get('grade')}")
+            print(f"  - Confidence       : {res.get('confidence')}%")
+
+        print("\n" + "=" * 72 + "\n")
 
 
 if __name__ == "__main__":

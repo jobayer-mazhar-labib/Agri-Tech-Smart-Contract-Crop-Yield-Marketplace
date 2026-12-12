@@ -14,6 +14,7 @@ Nothing in here may ever lose a batch or a photo: every failure is caught and
 stored as a FAILED GradingResult, and the batch stays in the database.
 """
 import logging
+from pathlib import Path
 import sys
 import threading
 
@@ -41,21 +42,41 @@ class GraderUnavailable(Exception):
 def get_grader():
     """Return the loaded model wrapper, or None when AI grading is disabled."""
     global _grader, _grader_key
-    backend = settings.AI_GRADER_BACKEND
+    backend = getattr(settings, "AI_GRADER_BACKEND", "torch")
     if backend == "disabled":
         return None
     if backend != "torch":
         raise GraderUnavailable(f"Unknown AI_GRADER_BACKEND '{backend}'.")
 
-    key = (backend, settings.AI_MODEL_PATH)
+    arch = getattr(settings, "AI_MODEL_ARCH", "resnet50").lower()
+    if arch in ("efficientnet", "legacy", "produce_grader"):
+        resolved_arch = "efficientnet"
+        model_path = getattr(settings, "AI_MODEL_PATH", None)
+    else:
+        resolved_arch = "resnet50"
+        model_path = getattr(settings, "AI_RESNET50_MODEL_PATH", None)
+
+    key = (backend, resolved_arch, str(model_path))
     with _grader_lock:
         if _grader is None or _grader_key != key:
-            if settings.AI_MODULE_PATH not in sys.path:
-                sys.path.insert(0, settings.AI_MODULE_PATH)
+            ai_module_path = str(settings.AI_MODULE_PATH)
+            pkg_dir = str(Path(ai_module_path) / "agritech_ai")
+            for p in (ai_module_path, pkg_dir):
+                if p not in sys.path:
+                    sys.path.insert(0, p)
             try:
-                from agritech_ai.inference import CropGrader  # heavy import (PyTorch)
+                if resolved_arch == "efficientnet":
+                    from grade_predictor import ProduceGrader
 
-                _grader = CropGrader(settings.AI_MODEL_PATH)
+                    _grader = ProduceGrader(model_path=model_path) if model_path else ProduceGrader()
+                else:
+                    from resnet50_predictor import ResNet50FreshnessPredictor
+
+                    _grader = (
+                        ResNet50FreshnessPredictor(model_path=model_path)
+                        if model_path
+                        else ResNet50FreshnessPredictor()
+                    )
                 _grader_key = key
             except Exception as exc:
                 raise GraderUnavailable(f"AI model could not be loaded: {exc}") from exc

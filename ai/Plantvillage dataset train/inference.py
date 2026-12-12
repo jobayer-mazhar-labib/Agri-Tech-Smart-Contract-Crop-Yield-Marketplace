@@ -1,14 +1,4 @@
-"""
-Inference module used by the Django backend (backend/crops/grading.py).
 
-    from agritech_ai.inference import CropGrader
-    grader = CropGrader("ai/models/mobilenetv2_plantvillage.pt")
-    grader.predict_bytes(open("leaf.jpg", "rb").read())
-    -> {"predicted_class": "Tomato___healthy", "grade": "A",
-        "confidence": 0.97, "model_version": "mobilenetv2-pv38-..."}
-
-Command line:  python -m agritech_ai.inference --model models/x.pt leaf.jpg
-"""
 import argparse
 import io
 import json

@@ -33,3 +33,14 @@ mobile/.flutter-plugins*
 mobile/android/local.properties
 .idea/
 .vscode/
+__pycache__/
+*.py[cod]
+*.pth
+*.pt
+*.onnx
+*.zip
+*.tar
+*.tar.gz
+.env
+.venv/
+venv/

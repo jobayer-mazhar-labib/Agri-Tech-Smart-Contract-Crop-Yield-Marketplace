@@ -1,17 +1,4 @@
-"""
-Step 3: measure the trained model.
 
-A) On the untouched PlantVillage test split:
-    python -m agritech_ai.evaluate --split reports/split.json
-
-B) On your own field photos (never used for training). Arrange them either
-   by PlantVillage class name:        field_photos/Tomato___healthy/img1.jpg
-   or by the grade a person assigned: field_photos/A/..., field_photos/B/..., field_photos/DISCARD/...
-    python -m agritech_ai.evaluate --field field_photos --labels class
-    python -m agritech_ai.evaluate --field field_photos --labels grade
-
-Every number written by this script is computed from real predictions.
-"""
 import argparse
 import csv
 import json
